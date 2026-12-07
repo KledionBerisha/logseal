@@ -32,6 +32,9 @@ class AgentState:
     prev_checksum: str | None = None
     pending: list[str] = field(default_factory=list)  # hex leaf hashes not yet sealed
     pending_offset_end: int = 0  # byte offset after the last pending line
+    anchor_start: int = 0        # byte range of the last line read, to detect rewrites of the file
+    anchor_hash: str | None = None
+    alerts: int = 0              # local tamper alerts raised by this agent
 
     @classmethod
     def load(cls, path: Path) -> "AgentState":
@@ -70,18 +73,54 @@ class Agent:
         self._first_pending_at: float | None = None
 
     # ---- reading -------------------------------------------------------
+    def _anchor_intact(self, f) -> bool:
+        """The last line we read must still be at the same byte position, unchanged."""
+        if self.state.anchor_hash is None:
+            return True
+        end = self.state.pending_offset_end or self.state.offset
+        f.seek(self.state.anchor_start)
+        chunk = f.read(end - self.state.anchor_start)
+        return chunk.endswith(b"\n") and leaf_hash(chunk[:-1]).hex() == self.state.anchor_hash
+
+    def _resync(self, f) -> int:
+        """After an in-place rewrite, resume right after the last line we had read.
+
+        Prefer finding that line by content (robust to deleted/inserted lines before it);
+        if it is gone too, fall back to skipping the same number of lines.
+        """
+        f.seek(0)
+        offsets, pos = [], 0  # (start, end, leaf_hex) per complete line
+        for line in f:
+            if not line.endswith(b"\n"):
+                break
+            offsets.append((pos, pos + len(line), leaf_hash(line[:-1]).hex()))
+            pos += len(line)
+        idx = next((i for i in range(len(offsets) - 1, -1, -1) if offsets[i][2] == self.state.anchor_hash), None)
+        if idx is None:
+            consumed = self.state.next_line - 1 + len(self.state.pending)
+            idx = min(consumed, len(offsets)) - 1
+        if idx < 0:
+            self.state.anchor_hash = None
+            return 0
+        self.state.anchor_start, end, self.state.anchor_hash = offsets[idx]
+        return end
+
     def read_new_lines(self) -> int:
         """Read complete lines appended since the last read. Returns count read."""
-        size = self.log_path.stat().st_size
         read_from = self.state.pending_offset_end or self.state.offset
-        if size < read_from:
-            # The file shrank below what we already hashed: truncation or rotation.
-            # We never rewind; the verifier will report the missing sealed lines.
-            log.warning("log file shrank from %d to %d bytes: possible tampering", read_from, size)
-            return 0
-        if size == read_from:
-            return 0
         with self.log_path.open("rb") as f:
+            size = f.seek(0, os.SEEK_END)
+            if size < read_from or not self._anchor_intact(f):
+                # Already-read lines were rewritten, truncated or the file was rotated.
+                # Sealed history is on-chain, so the verifier will localise the damage;
+                # here we raise an alert and resume after the same number of lines.
+                self.state.alerts += 1
+                log.critical("ALERT: %s was modified in place (already-read lines changed or removed)",
+                             self.log_path)
+                read_from = self._resync(f)
+                self.state.pending_offset_end = read_from
+            if size == read_from:
+                return 0
             f.seek(read_from)
             chunk = f.read(size - read_from)
         last_nl = chunk.rfind(b"\n")
@@ -91,7 +130,10 @@ class Agent:
         lines = complete.split(b"\n")[:-1]
         for line in lines:
             self.state.pending.append(leaf_hash(line).hex())
+        last = lines[-1]
         self.state.pending_offset_end = read_from + len(complete)
+        self.state.anchor_start = self.state.pending_offset_end - len(last) - 1
+        self.state.anchor_hash = leaf_hash(last).hex()
         if lines and self._first_pending_at is None:
             self._first_pending_at = time.monotonic()
         return len(lines)

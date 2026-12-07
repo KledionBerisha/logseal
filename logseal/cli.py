@@ -88,6 +88,15 @@ def cmd_prove(a) -> None:
     sys.exit(f"line {a.line} is not sealed")
 
 
+def cmd_dashboard(a) -> None:
+    import uvicorn
+
+    from .dashboard import create_app
+    app = create_app(a.log, a.state, a.api, a.rpc, tar_id=a.tar, explorer=a.explorer)
+    print(f"LogSeal dashboard on http://localhost:{a.port}")
+    uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
+
+
 def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     ap = argparse.ArgumentParser(prog="logseal", description="Tamper-evident log sealing on the Compellio Registry")
@@ -127,6 +136,17 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--tar")
     p.add_argument("--state", default=".logseal/state.json")
     p.set_defaults(fn=cmd_prove)
+
+    p = sub.add_parser("dashboard", help="web dashboard that re-verifies continuously")
+    _common(p)
+    p.add_argument("log")
+    p.add_argument("--tar")
+    p.add_argument("--state", default=".logseal/state.json")
+    p.add_argument("--explorer", default=os.getenv("LOGSEAL_EXPLORER", "http://localhost:5100"),
+                   help="block explorer base URL for contract links")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8090)
+    p.set_defaults(fn=cmd_dashboard)
 
     a = ap.parse_args(argv)
     a.fn(a)

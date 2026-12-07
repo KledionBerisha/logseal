@@ -109,3 +109,19 @@ def test_agent_resumes_from_state(tmp_path):
     agent2.run_once(force=True)
     assert reg.versions[-1][0]["firstLine"] == 6 and reg.versions[-1][0]["lineCount"] == 1
     assert verify(agent2.state.tar_id, log, reg, reg).ok
+
+
+def test_agent_survives_in_place_rewrite(tmp_path):
+    log, reg, agent = _setup(tmp_path, n=20, batch=10)
+    lines = log.read_text().splitlines(True)
+    del lines[4]                       # attacker removes a sealed line
+    lines += ["event 21\n", "event 22\n"]
+    log.write_text("".join(lines))
+    agent.run_once(force=True)
+    assert agent.state.alerts == 1
+    new = reg.versions[-1][0]
+    # The two new events are sealed as whole lines (no misaligned fragments).
+    from logseal.crypto import leaf_hash
+    assert new["leafHashes"][-2:] == [leaf_hash(b"event 21").hex(), leaf_hash(b"event 22").hex()]
+    rep = verify(agent.state.tar_id, log, reg, reg)
+    assert [f.kind for f in rep.findings if f.severity == "critical"] == ["LINE_DELETED"]

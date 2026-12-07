@@ -21,6 +21,29 @@ An attacker with admin access can edit or delete log lines to hide an intrusion.
    logseal prove sample/auth.log 42             # Merkle inclusion proof for one line
    ```
 
+## Demo: intrusion and cover-up
+
+Run each command in its own terminal, from the repository root, with the venv active:
+
+```bash
+mkdir -p demo && : > demo/auth.log
+python scripts/simulate.py demo/auth.log --rate 5                            # normal server activity
+logseal watch demo/auth.log --batch 20 --interval 5 --profile $LOGSEAL_PROFILE  # agent
+logseal dashboard demo/auth.log                                              # http://localhost:8090
+
+python scripts/attack.py demo/auth.log intrude   # root login from 185.220.101.7 + data exfiltration
+# wait ~5 s until the batch is sealed, then the attacker covers their tracks:
+python scripts/attack.py demo/auth.log cover     # deletes those lines and edits another to frame an admin
+```
+
+The dashboard turns red. It lists the deleted intrusion lines and the edited line, and names the batch (TAR version) each one belongs to. The agent also raises a local `ALERT` as soon as lines it has already read are rewritten.
+
+## Threat model and limits
+
+- **Detected:** editing, deleting, inserting or truncating sealed lines on the host. Editing or deleting records in the Registry's storage. Records that don't belong to the contract.
+- **Not detected:** changes made *before* a line is sealed. The batch interval (`--interval`) is the attacker's window, so keep it short. An attacker who controls the host can also stop the agent. The gap in sealing is visible, but the events written after it are not protected.
+- **Privacy:** only hashes leave the host. Lines with low entropy could be brute-forced from their leaf hashes. Per-batch salting is planned.
+
 ## How verification works
 
 For every version `N` returned by `totalVersions()` on the TAR contract:

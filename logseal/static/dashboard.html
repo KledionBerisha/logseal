@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogSeal</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --fg:#e6e9ee; --dim:#8b94a3;
+          --ok:#2fbf71; --bad:#e5484d; --warn:#f5a524; --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:18px 28px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:20px; margin:0; letter-spacing:.2px; }
+  header .sub { color:var(--dim); font-size:13px; }
+  main { padding:24px 28px; display:grid; gap:20px; grid-template-columns: 1fr 1fr; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .full { grid-column: 1 / -1; }
+  #status { display:flex; align-items:center; gap:18px; }
+  #badge { font-weight:700; font-size:22px; padding:10px 18px; border-radius:8px; }
+  .ok-bg { background:rgba(47,191,113,.15); color:var(--ok); border:1px solid rgba(47,191,113,.4); }
+  .bad-bg { background:rgba(229,72,77,.15); color:var(--bad); border:1px solid rgba(229,72,77,.45); }
+  .stats { display:flex; gap:28px; color:var(--dim); }
+  .stats b { display:block; color:var(--fg); font-size:20px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 12px; }
+  #batches { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:10px; }
+  .batch { border:1px solid var(--line); border-left:4px solid var(--ok); border-radius:6px; padding:8px 10px; font-size:13px; }
+  .batch.bad { border-left-color:var(--bad); background:rgba(229,72,77,.06); }
+  .batch .v { font-weight:600; }
+  .batch .r { color:var(--dim); font-family:var(--mono); font-size:12px; }
+  .finding { border-left:3px solid var(--bad); padding:6px 12px; margin:0 0 10px; }
+  .finding.info { border-left-color:var(--dim); color:var(--dim); }
+  .finding .k { font-family:var(--mono); font-size:12px; font-weight:700; }
+  .finding pre { margin:6px 0 0; font-family:var(--mono); font-size:12px; white-space:pre-wrap; color:#ffb4b6; }
+  .finding.info pre { color:var(--dim); }
+  .kv { display:grid; grid-template-columns: 130px 1fr; gap:6px 12px; font-size:13px; }
+  .kv span:nth-child(odd) { color:var(--dim); }
+  .mono { font-family:var(--mono); word-break:break-all; }
+  a { color:#7cb7ff; }
+  .muted { color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>LogSeal</h1>
+  <span class="sub">Tamper-evident logs · Compellio Registry API · independent verification</span>
+  <span class="sub" style="margin-left:auto" id="tick"></span>
+</header>
+<main>
+  <section class="panel full" id="status">
+    <div id="badge" class="ok-bg">…</div>
+    <div class="stats">
+      <div><b id="s-batches">–</b>batches on-chain</div>
+      <div><b id="s-sealed">–</b>sealed lines</div>
+      <div><b id="s-file">–</b>lines in file</div>
+      <div><b id="s-time">–</b>verify time</div>
+    </div>
+  </section>
+  <section class="panel full">
+    <h2>Sealed batches (one TAR version each)</h2>
+    <div id="batches" class="muted">Waiting for data…</div>
+  </section>
+  <section class="panel">
+    <h2>Findings</h2>
+    <div id="findings" class="muted">None</div>
+  </section>
+  <section class="panel">
+    <h2>Trust anchor</h2>
+    <div class="kv" id="anchor"></div>
+    <p class="muted" style="font-size:12px;margin:14px 0 0">
+      Each record is re-hashed (SHA-256 over RFC 8785 JSON) and compared with
+      <span class="mono">getChecksum(version)</span> read directly from the TAR contract.
+      The Registry API is treated as untrusted storage.
+    </p>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function refresh() {
+  let d;
+  try { d = await (await fetch('/api/report')).json(); }
+  catch (e) { $('badge').textContent = 'Dashboard offline'; return; }
+  $('tick').textContent = 'checked ' + new Date().toLocaleTimeString();
+  if (d.waiting || d.error) {
+    $('badge').className = d.error ? 'bad-bg' : 'ok-bg';
+    $('badge').textContent = d.error ? 'Cannot reach registry/chain' : 'Waiting for first seal';
+    $('batches').textContent = d.message || d.error;
+    return;
+  }
+  $('badge').className = d.ok ? 'ok-bg' : 'bad-bg';
+  $('badge').textContent = d.ok ? '✓ VERIFIED' : '✗ TAMPERING DETECTED';
+  $('s-batches').textContent = d.chain_versions;
+  $('s-sealed').textContent = d.sealed_lines;
+  $('s-file').textContent = d.file_lines;
+  $('s-time').textContent = d.elapsedMs + ' ms';
+
+  $('batches').classList.remove('muted');
+  $('batches').innerHTML = d.batches.map(b => {
+    const bad = !(b.record_ok && b.lines_ok);
+    const last = b.first_line + b.line_count - 1;
+    return `<div class="batch ${bad ? 'bad' : ''}">
+      <div class="v">v${b.version} ${bad ? '✗' : '✓'}</div>
+      <div class="r">lines ${b.first_line}–${last}</div>
+      <div class="r">${esc((b.sealed_at || '').replace('T', ' ').slice(0, 19))}</div></div>`;
+  }).join('');
+
+  const fs = d.findings;
+  $('findings').classList.toggle('muted', !fs.length);
+  $('findings').innerHTML = fs.length ? fs.map(f => {
+    const lines = f.actual_lines.map((n, i) => `file line ${n}: ${esc(f.actual_text[i])}`).join('\n');
+    return `<div class="finding ${f.severity === 'critical' ? '' : 'info'}">
+      <div class="k">${esc(f.kind)}</div><div>${esc(f.message)}</div>${lines ? `<pre>${lines}</pre>` : ''}</div>`;
+  }).join('') : 'None. Every sealed line is present and unchanged.';
+
+  $('anchor').innerHTML = `
+    <span>Log file</span><span class="mono">${esc(d.logPath)}</span>
+    <span>TAR id</span><span class="mono">${esc(d.tar_id)}</span>
+    <span>Chain id</span><span class="mono">${d.chainId}</span>
+    <span>Contract</span><span class="mono">${d.explorer ? `<a href="${esc(d.explorer)}" target="_blank">${esc(d.contract)}</a>` : esc(d.contract)}</span>`;
+}
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>
