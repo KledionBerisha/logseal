@@ -1,0 +1,69 @@
+# LogSeal full demo: Registry API + chain + explorer + log simulator + agent + dashboard.
+#   docker compose up -d --build        -> dashboard on http://localhost:8090
+#   docker compose exec simulator python scripts/attack.py /logs/auth.log intrude
+#   docker compose exec simulator python scripts/attack.py /logs/auth.log cover
+# Local chain by default. For Etherlink Shadownet, create .env with scripts/new_wallet.py (see README).
+name: logseal
+
+x-logseal: &logseal
+  build: .
+  image: logseal:local
+  restart: unless-stopped
+  depends_on: [registry-api]
+  environment:
+    LOGSEAL_API: http://registry-api:8080
+    LOGSEAL_RPC: ${CHAIN_RPC:-http://ethereum:8545}
+    LOGSEAL_STATE_DIR: /state/${CHAIN_ID:-31337}
+  volumes:
+    - logs:/logs
+    - state:/state
+
+services:
+  ethereum:
+    image: ghcr.io/foundry-rs/foundry:stable
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--state", "/state/anvil.json", "--preserve-historical-states"]
+    user: root
+    stop_grace_period: 30s
+    ports: ["8545:8545"]
+    volumes: [anvil-state:/state]
+
+  registry-api:
+    image: ghcr.io/compellio/dcap-web:v0.0.9
+    depends_on: [ethereum]
+    ports: ["6060:8080"]
+    environment:
+      # Default key is the public Anvil/Hardhat test key: LOCAL CHAIN ONLY.
+      DCAP__PrivateKey: ${DCAP_PRIVATE_KEY:-0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80}
+      DCAP__BlockchainUrl: ${CHAIN_RPC:-http://ethereum:8545}/
+      DCAP__BlockchainId: ${CHAIN_ID:-31337}
+      DCAP__UriPrefix: https://registry.example.com/
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes: [registry-data:/data]
+
+  explorer:
+    image: otterscan/otterscan:latest
+    depends_on: [ethereum]
+    ports: ["5100:80"]
+    environment:
+      ERIGON_URL: http://127.0.0.1:8545
+
+  simulator:
+    <<: *logseal
+    entrypoint: ["python", "scripts/simulate.py", "/logs/auth.log", "--rate", "${SIM_RATE:-4}"]
+
+  agent:
+    <<: *logseal
+    command: ["watch", "/logs/auth.log", "--state", "/state/${CHAIN_ID:-31337}/state.json", "--batch", "${BATCH_LINES:-20}", "--interval", "${SEAL_INTERVAL:-5}", "--host", "web-01"]
+
+  dashboard:
+    <<: *logseal
+    ports: ["8090:8090"]
+    command: ["dashboard", "/logs/auth.log", "--state", "/state/${CHAIN_ID:-31337}/state.json", "--host", "0.0.0.0", "--port", "8090",
+              "--explorer", "${EXPLORER_URL:-http://localhost:5100}"]
+
+volumes:
+  logs:
+  state:
+  anvil-state:
+  registry-data:
