@@ -1,0 +1,25 @@
+{
+ "zoom": {
+  "x": 40,
+  "y": 650,
+  "w": 1050
+ },
+ "callouts": [
+  {
+   "x": 50,
+   "y": 231,
+   "w": 1712,
+   "h": 240,
+   "label": "Edited: an innocent admin now looks responsible",
+   "labelPos": "top"
+  },
+  {
+   "x": 50,
+   "y": 497,
+   "w": 1712,
+   "h": 132,
+   "label": "Deleted: the attacker's two login lines (sealed in v9)",
+   "labelPos": "bottom"
+  }
+ ]
+}

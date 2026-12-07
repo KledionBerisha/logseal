@@ -1,0 +1,7 @@
+NAME                     IMAGE                               COMMAND                  SERVICE        CREATED              STATUS              PORTS
+logseal-agent-1          logseal:local                       "python /usr/local/b…"   agent          About a minute ago   Up About a minute   
+logseal-dashboard-1      logseal:local                       "python /usr/local/b…"   dashboard      About a minute ago   Up About a minute   0.0.0.0:8090->8090/tcp, [::]:8090->8090/tcp
+logseal-ethereum-1       ghcr.io/foundry-rs/foundry:stable   "anvil --host 0.0.0.…"   ethereum       About a minute ago   Up About a minute   0.0.0.0:8545->8545/tcp, [::]:8545->8545/tcp
+logseal-explorer-1       otterscan/otterscan:latest          "/docker-entrypoint.…"   explorer       About a minute ago   Up About a minute   0.0.0.0:5100->80/tcp, [::]:5100->80/tcp
+logseal-registry-api-1   ghcr.io/compellio/dcap-web:v0.0.9   "dotnet Compellio.DC…"   registry-api   About a minute ago   Up About a minute   0.0.0.0:6060->8080/tcp, [::]:6060->8080/tcp
+logseal-simulator-1      logseal:local                       "python scripts/simu…"   simulator      About a minute ago   Up About a minute   

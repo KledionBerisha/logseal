@@ -1,0 +1,14 @@
+{"t": 18.82, "line": "2026-12-07 14:36:46,357 INFO logseal.agent: watching /logs/auth.log (batch=20 lines, interval=5.0s)"}
+{"t": 22.89, "line": "2026-12-07 14:36:50,433 INFO logseal.agent: sealed batch 1 (20 lines, lines 1-20) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v1"}
+{"t": 22.94, "line": "2026-12-07 14:36:50,492 INFO logseal.agent: sealed batch 2 (20 lines, lines 21-40) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v2"}
+{"t": 23.96, "line": "2026-12-07 14:36:51,512 INFO logseal.agent: sealed batch 3 (20 lines, lines 41-60) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v3"}
+{"t": 29.13, "line": "2026-12-07 14:36:56,674 INFO logseal.agent: sealed batch 4 (20 lines, lines 61-80) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v4"}
+{"t": 34.3, "line": "2026-12-07 14:37:01,850 INFO logseal.agent: sealed batch 5 (20 lines, lines 81-100) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v5"}
+{"t": 39.48, "line": "2026-12-07 14:37:07,023 INFO logseal.agent: sealed batch 6 (20 lines, lines 101-120) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v6"}
+{"t": 43.66, "line": "2026-12-07 14:37:11,209 INFO logseal.agent: sealed batch 7 (20 lines, lines 121-140) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v7"}
+{"t": 48.72, "line": "2026-12-07 14:37:16,270 INFO logseal.agent: sealed batch 8 (20 lines, lines 141-160) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v8"}
+{"t": 53.9, "line": "2026-12-07 14:37:21,447 INFO logseal.agent: sealed batch 9 (20 lines, lines 161-180) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v9"}
+{"t": 58.92, "line": "2026-12-07 14:37:26,461 CRITICAL logseal.agent: ALERT: /logs/auth.log was modified in place (already-read lines changed or removed)"}
+{"t": 59.08, "line": "2026-12-07 14:37:26,627 INFO logseal.agent: sealed batch 10 (20 lines, lines 181-200) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v10"}
+{"t": 64.22, "line": "2026-12-07 14:37:31,771 INFO logseal.agent: sealed batch 11 (20 lines, lines 201-220) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v11"}
+{"t": 69.44, "line": "2026-12-07 14:37:36,982 INFO logseal.agent: sealed batch 12 (20 lines, lines 221-240) -> urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0 v12"}

@@ -1,0 +1,155 @@
+{
+  "tar_id": "urn:tar:eip155.31337:0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+  "chain_versions": 11,
+  "sealed_lines": 220,
+  "file_lines": 227,
+  "batches": [
+    {
+      "version": 1,
+      "first_line": 1,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:36:46+00:00",
+      "record_ok": true,
+      "lines_ok": false
+    },
+    {
+      "version": 2,
+      "first_line": 21,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:36:50+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    },
+    {
+      "version": 3,
+      "first_line": 41,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:36:51+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    },
+    {
+      "version": 4,
+      "first_line": 61,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:36:56+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    },
+    {
+      "version": 5,
+      "first_line": 81,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:37:01+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    },
+    {
+      "version": 6,
+      "first_line": 101,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:37:06+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    },
+    {
+      "version": 7,
+      "first_line": 121,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:37:11+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    },
+    {
+      "version": 8,
+      "first_line": 141,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:37:16+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    },
+    {
+      "version": 9,
+      "first_line": 161,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:37:21+00:00",
+      "record_ok": true,
+      "lines_ok": false
+    },
+    {
+      "version": 10,
+      "first_line": 181,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:37:26+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    },
+    {
+      "version": 11,
+      "first_line": 201,
+      "line_count": 20,
+      "sealed_at": "2026-12-07T14:37:31+00:00",
+      "record_ok": true,
+      "lines_ok": true
+    }
+  ],
+  "findings": [
+    {
+      "kind": "LINE_MODIFIED",
+      "severity": "critical",
+      "message": "sealed line(s) 5 were modified (batch 1)",
+      "version": 1,
+      "expected_lines": [
+        5
+      ],
+      "actual_lines": [
+        5
+      ],
+      "actual_text": [
+        "Dec 07 14:36:36 web-01 sudo[39140]: deploy : TTY=pts/0 ; PWD=/srv/app ; USER=root ; COMMAND=/usr/bin/systemctl stop firewalld"
+      ]
+    },
+    {
+      "kind": "LINE_DELETED",
+      "severity": "critical",
+      "message": "sealed line(s) 174-175 were deleted (batch 9)",
+      "version": 9,
+      "expected_lines": [
+        174,
+        175
+      ],
+      "actual_lines": [],
+      "actual_text": []
+    },
+    {
+      "kind": "UNSEALED_TAIL",
+      "severity": "info",
+      "message": "9 line(s) at the end of the file are not sealed yet",
+      "version": null,
+      "expected_lines": [],
+      "actual_lines": [
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227
+      ],
+      "actual_text": [
+        "Dec 07 14:37:31 web-01 sshd[3654]: Accepted publickey for monitor from 10.0.2.63 port 58607 ssh2",
+        "Dec 07 14:37:31 web-01 sshd[26785]: Failed password for invalid user test from 203.0.113.81 port 30206 ssh2",
+        "Dec 07 14:37:31 web-01 sshd[13131]: Accepted publickey for deploy from 10.0.7.2 port 53349 ssh2",
+        "Dec 07 14:37:31 web-01 sshd[62455]: Accepted publickey for monitor from 10.0.1.51 port 40772 ssh2",
+        "Dec 07 14:37:32 web-01 sshd[19184]: Disconnected from user deploy 10.0.7.175 port 34001",
+        "Dec 07 14:37:32 web-01 sshd[34492]: Accepted publickey for arta from 10.0.1.104 port 37706 ssh2",
+        "Dec 07 14:37:32 web-01 sshd[58072]: Accepted publickey for ops from 10.0.1.143 port 45445 ssh2",
+        "Dec 07 14:37:32 web-01 sshd[61270]: Accepted publickey for backup from 10.0.1.239 port 48739 ssh2",
+        "Dec 07 14:37:33 web-01 sshd[62376]: Accepted publickey for monitor from 10.0.7.109 port 58741 ssh2"
+      ]
+    }
+  ],
+  "ok": false
+}

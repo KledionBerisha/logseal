@@ -1,0 +1,40 @@
+Dec 07 14:37:28 web-01 sshd[12994]: Accepted publickey for arta from 10.0.2.121 port 31899 ssh2
+Dec 07 14:37:28 web-01 sshd[16964]: Accepted publickey for ops from 10.0.7.109 port 34681 ssh2
+Dec 07 14:37:29 web-01 sshd[42671]: Accepted publickey for ops from 10.0.7.145 port 53366 ssh2
+Dec 07 14:37:29 web-01 sudo[5389]: ops : TTY=pts/0 ; PWD=/srv/app ; USER=root ; COMMAND=/usr/bin/systemctl restart app
+Dec 07 14:37:29 web-01 sshd[6624]: Accepted publickey for deploy from 10.0.2.108 port 36111 ssh2
+Dec 07 14:37:29 web-01 sudo[43116]: arta : TTY=pts/0 ; PWD=/srv/app ; USER=root ; COMMAND=/usr/bin/systemctl restart app
+Dec 07 14:37:30 web-01 sshd[47533]: Accepted publickey for ops from 10.0.1.2 port 61166 ssh2
+Dec 07 14:37:30 web-01 sshd[33476]: Accepted publickey for deploy from 10.0.1.91 port 55289 ssh2
+Dec 07 14:37:30 web-01 sshd[59101]: Disconnected from user ops 10.0.2.89 port 44162
+Dec 07 14:37:30 web-01 sshd[38640]: Failed password for invalid user test from 203.0.113.23 port 52433 ssh2
+Dec 07 14:37:31 web-01 sshd[3654]: Accepted publickey for monitor from 10.0.2.63 port 58607 ssh2
+Dec 07 14:37:31 web-01 sshd[26785]: Failed password for invalid user test from 203.0.113.81 port 30206 ssh2
+Dec 07 14:37:31 web-01 sshd[13131]: Accepted publickey for deploy from 10.0.7.2 port 53349 ssh2
+Dec 07 14:37:31 web-01 sshd[62455]: Accepted publickey for monitor from 10.0.1.51 port 40772 ssh2
+Dec 07 14:37:32 web-01 sshd[19184]: Disconnected from user deploy 10.0.7.175 port 34001
+Dec 07 14:37:32 web-01 sshd[34492]: Accepted publickey for arta from 10.0.1.104 port 37706 ssh2
+Dec 07 14:37:32 web-01 sshd[58072]: Accepted publickey for ops from 10.0.1.143 port 45445 ssh2
+Dec 07 14:37:32 web-01 sshd[61270]: Accepted publickey for backup from 10.0.1.239 port 48739 ssh2
+Dec 07 14:37:33 web-01 sshd[62376]: Accepted publickey for monitor from 10.0.7.109 port 58741 ssh2
+Dec 07 14:37:33 web-01 sshd[9088]: Accepted publickey for arta from 10.0.2.220 port 62064 ssh2
+Dec 07 14:37:33 web-01 sshd[60055]: Accepted publickey for blerim from 10.0.1.223 port 51207 ssh2
+Dec 07 14:37:33 web-01 sshd[17365]: Accepted publickey for backup from 10.0.7.208 port 62684 ssh2
+Dec 07 14:37:34 web-01 sshd[2120]: Disconnected from user arta 10.0.2.29 port 38831
+Dec 07 14:37:34 web-01 sshd[57916]: Accepted publickey for blerim from 10.0.2.47 port 64557 ssh2
+Dec 07 14:37:34 web-01 sshd[40242]: Accepted publickey for ops from 10.0.2.57 port 49992 ssh2
+Dec 07 14:37:34 web-01 sshd[9829]: Accepted publickey for ops from 10.0.2.173 port 52042 ssh2
+Dec 07 14:37:35 web-01 sshd[28893]: Accepted publickey for ops from 10.0.2.209 port 64860 ssh2
+Dec 07 14:37:35 web-01 sshd[46942]: Accepted publickey for blerim from 10.0.7.53 port 49194 ssh2
+Dec 07 14:37:35 web-01 sshd[40100]: Accepted publickey for backup from 10.0.2.66 port 41371 ssh2
+Dec 07 14:37:35 web-01 sshd[18998]: Accepted publickey for deploy from 10.0.7.97 port 31331 ssh2
+Dec 07 14:37:36 web-01 sshd[39579]: Accepted publickey for blerim from 10.0.2.208 port 30848 ssh2
+Dec 07 14:37:36 web-01 sshd[46098]: Accepted publickey for deploy from 10.0.2.173 port 59438 ssh2
+Dec 07 14:37:36 web-01 sudo[30464]: backup : TTY=pts/0 ; PWD=/srv/app ; USER=root ; COMMAND=/usr/bin/systemctl restart app
+Dec 07 14:37:36 web-01 sudo[26129]: ops : TTY=pts/0 ; PWD=/srv/app ; USER=root ; COMMAND=/usr/bin/systemctl restart app
+Dec 07 14:37:37 web-01 sshd[44448]: Failed password for invalid user test from 203.0.113.17 port 45380 ssh2
+Dec 07 14:37:37 web-01 sshd[8262]: Disconnected from user ops 10.0.1.4 port 35697
+Dec 07 14:37:37 web-01 sshd[63196]: Accepted publickey for backup from 10.0.2.90 port 55474 ssh2
+Dec 07 14:37:37 web-01 sudo[42327]: ops : TTY=pts/0 ; PWD=/srv/app ; USER=root ; COMMAND=/usr/bin/systemctl restart app
+Dec 07 14:37:38 web-01 sshd[46668]: Accepted publickey for backup from 10.0.2.73 port 50790 ssh2
+Dec 07 14:37:38 web-01 sshd[62508]: Accepted publickey for deploy from 10.0.2.223 port 40140 ssh2
