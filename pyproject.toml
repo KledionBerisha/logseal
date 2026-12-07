@@ -1,0 +1,19 @@
+[project]
+name = "logseal"
+version = "0.1.0"
+description = "Tamper-evident logs anchored with the Compellio Registry API (BlockJump 2026, Challenge 3)"
+requires-python = ">=3.10"
+dependencies = ["rfc8785>=0.1.4", "web3>=6", "requests>=2.31"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+logseal = "logseal.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["logseal"]
